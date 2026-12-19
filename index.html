@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Cobras-Treffen 2027. Lüneburg / Lüneburger Heide</title>
+<meta name="description" content="Umfrage der Cobras Jenfeld: Zeitraum, Budget und Wunschort eintragen.">
+<meta name="theme-color" content="#ff8a6a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='34' fill='%23ff8a6a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="sonne" aria-hidden="true"></div>
+  <div class="hero-inhalt">
+    <p class="kicker" id="kicker">Urlaubsumfrage</p>
+    <h1><span id="titel">Cobras-Treffen 2027</span><span class="zusatz" id="titel-zusatz"></span></h1>
+    <p class="untertitel" id="untertitel"></p>
+    <div class="hero-leiste">
+      <span class="pille" id="zaehler">0 Einträge</span>
+      <span class="pille" id="frist" hidden></span>
+      <a class="knopf knopf-hell" id="hero-eintragen" href="#eintrag">Jetzt eintragen</a>
+      <a class="knopf knopf-ghost" href="#ergebnis">Zur Auswertung</a>
+    </div>
+  </div>
+  <svg class="welle" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,90 480,0 720,40 C960,80 1200,10 1440,45 L1440,80 L0,80 Z"/></svg>
+</header>
+
+<div class="banner" id="demo-banner" hidden>
+  <strong>Demo-Modus:</strong> Die Daten bleiben nur in deinem Browser. Trag Supabase in <code>config.js</code> ein, dann sehen alle dieselben Einträge.
+  <button type="button" class="link" id="demo-seed">Beispieldaten laden</button>
+  <button type="button" class="link" id="demo-reset">Zurücksetzen</button>
+</div>
+<div class="banner zu" id="zu-banner" hidden>
+  <strong>Die Abstimmung ist beendet.</strong> Es kann nichts mehr eingetragen oder geändert werden.
+  <a href="#" id="zu-link">Zur Ergebnis-Präsentation</a>
+</div>
+<div class="banner fehler" id="fehler" hidden></div>
+
+<main>
+
+<!-- ============ EINTRAG ============ -->
+<section class="karte" id="eintrag" aria-labelledby="h-eintrag">
+  <div class="karte-kopf">
+    <span class="schritt">1</span>
+    <div>
+      <h2 id="h-eintrag">Dein Eintrag</h2>
+      <p class="hilfe" id="modus-hinweis">Du kannst später jederzeit zurückkommen und deinen Eintrag mit deinem Namen ändern.</p>
+    </div>
+  </div>
+
+  <form id="form" novalidate>
+    <div class="feld">
+      <label for="name">Dein Name</label>
+      <input id="name" name="name" type="text" maxlength="40" autocomplete="given-name" placeholder="z. B. Patrik" required>
+      <p class="fehlertext" id="err-name" hidden></p>
+    </div>
+
+    <div class="feld">
+      <label>Welcher Zeitraum passt dir?</label>
+      <p class="hilfe">Mehrfachauswahl möglich. Alle enden am Sonntag. Danach schlägt dir der Kalender die passenden Wochenenden vor.</p>
+      <div class="chips" id="chips-dauer" role="group" aria-label="Gewünschter Zeitraum"></div>
+    </div>
+
+    <div class="feld">
+      <label>Welche Wochenenden kannst du?</label>
+      <p class="hilfe" id="kal-hinweis"></p>
+      <div id="kal-eingabe" class="kalender"></div>
+      <div class="kal-fuss">
+        <span id="tage-anzahl" class="hilfe">Noch kein Tag gewählt</span>
+        <button type="button" class="link" id="tage-leeren">Alle Tage entfernen</button>
+      </div>
+      <label class="schalter" id="einzeln-label" hidden><input type="checkbox" id="einzeln"> Einzelne Tage statt ganzer Wochenenden wählen</label>
+      <p class="fehlertext" id="err-tage" hidden></p>
+    </div>
+
+    <div class="reihe">
+      <div class="feld">
+        <label for="budget">Budget pro Person</label>
+        <div class="regler"><input id="budget" type="range" min="0" max="500" step="25" value="250"><output id="budget-out">250 €</output></div>
+        <p class="hilfe">Gesamt für Unterkunft, Essen und Aktivitäten, ohne Sprit.</p>
+      </div>
+    </div>
+
+    <div class="feld">
+      <label>Worauf hast du Lust?</label>
+      <div class="chips" id="chips-vibes" role="group" aria-label="Vibe"></div>
+    </div>
+
+    <div class="feld">
+      <label for="orte">Wunschort</label>
+      <input id="orte" type="text" maxlength="300" placeholder="Alles mit dem Auto, kein Flug. Z. B. Harz, Ostsee, Mosel">
+    </div>
+
+    <div class="feld">
+      <label for="notiz">Sonstiges</label>
+      <textarea id="notiz" rows="3" maxlength="600" placeholder="Dealbreaker, Wünsche, Ideen"></textarea>
+    </div>
+
+    <div class="aktionen">
+      <button type="submit" class="knopf knopf-haupt" id="speichern">Eintragen</button>
+      <button type="button" class="link" id="neu">Formular leeren</button>
+      <button type="button" class="link gefahr" id="loeschen" hidden>Meinen Eintrag löschen</button>
+    </div>
+  </form>
+</section>
+
+<!-- ============ ERGEBNIS ============ -->
+<section class="karte" id="ergebnis" aria-labelledby="h-ergebnis">
+  <div class="karte-kopf">
+    <span class="schritt see">2</span>
+    <div>
+      <h2 id="h-ergebnis">Was passt für alle?</h2>
+      <p class="hilfe">Aktualisiert sich automatisch. Alle Angaben sind für alle sichtbar.</p>
+    </div>
+  </div>
+
+  <div id="leer" class="leer" hidden>
+    <p class="gross">Noch ist hier nichts los.</p>
+    <p class="hilfe">Sobald der erste Eintrag da ist, siehst du hier die besten Zeiträume und die Wünsche der Gruppe.</p>
+  </div>
+
+  <div id="auswertung" hidden>
+    <h3>Beste Zeiträume</h3>
+    <div class="dauer-wahl" role="group" aria-label="Art des Zeitraums">
+      <span class="hilfe">Zeitraum:</span>
+      <div class="chips klein" id="chips-laenge"></div>
+    </div>
+    <div id="fenster" class="fenster"></div>
+    <div id="druck-fenster" class="nur-druck"></div>
+
+    <h3>Kalender der Gruppe</h3>
+    <p class="hilfe">Je dunkler ein Tag, desto mehr Leute haben Zeit. Tippe einen Tag an, um die Namen zu sehen.</p>
+    <div id="kal-ergebnis" class="kalender"></div>
+    <div id="tag-detail" class="tag-detail" aria-live="polite"></div>
+
+    <h3>Zahlen im Überblick</h3>
+    <div id="kennzahlen" class="kennzahlen"></div>
+
+    <div class="spalten">
+      <div>
+        <h3>Worauf die Gruppe Lust hat</h3>
+        <div id="ranking-vibes" class="ranking"></div>
+      </div>
+      <div>
+        <h3>Welche Zeiträume</h3>
+        <div id="ranking-dauer" class="ranking"></div>
+      </div>
+    </div>
+
+    <h3>Wunschorte</h3>
+    <div id="orte-liste" class="orte"></div>
+
+    <h3>Alle Einträge</h3>
+    <div id="teilnehmer" class="teilnehmer"></div>
+
+    <h3>Export und Sicherung</h3>
+    <p class="hilfe">Sichere das Gesamtergebnis, falls die Seite oder die Datenbank mal weg ist.</p>
+    <div class="export">
+      <button type="button" class="knopf knopf-sekundaer" id="export-druck">Gesamtergebnis als PDF (Drucken)</button>
+      <button type="button" class="knopf knopf-sekundaer" id="export-csv">Tabelle für Excel (CSV)</button>
+      <button type="button" class="knopf knopf-sekundaer" id="export-json">Komplettes Backup (JSON)</button>
+      <button type="button" class="knopf knopf-sekundaer" id="export-text">Gesamtergebnis als Text kopieren</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Gebaut für die Cobras Jenfeld. Die Angaben sind für alle mit dem Link sichtbar.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
